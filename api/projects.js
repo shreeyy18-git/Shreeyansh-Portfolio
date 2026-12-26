@@ -131,13 +131,13 @@ export function createHandler(store, adminPassword) {
         return reply(200, { projects: null, revision: "initial" });
       return fail(
         503,
-        "Connect Upstash Redis and set ADMIN_PASSWORD on Vercel first.",
+        "Redis configuration missing. Connect Upstash Redis to this Vercel project and redeploy.",
       );
     }
     try {
       if (method !== "GET") {
-        if (!adminPassword || adminPassword.length < 16)
-          return fail(503, "Set a long ADMIN_PASSWORD on Vercel.");
+        if (!adminPassword || adminPassword.length < 10)
+          return fail(503, "Set ADMIN_PASSWORD in Vercel to at least 10 characters and redeploy.");
         const auth = req.headers.authorization || "";
         const address = (
           req.headers["x-vercel-forwarded-for"] ||
