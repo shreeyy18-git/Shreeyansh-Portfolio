@@ -246,7 +246,7 @@ footer button:hover,
   content: "";
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(2px);
   opacity: var(--depth, 0);
 }
 #film,
@@ -501,7 +501,7 @@ h1 {
 .content {
   position: relative;
   isolation: isolate;
-  background: #0a0809bb;
+  background: #0a080998;
 }
 .section {
   padding: clamp(70px, 7vw, 130px) 0;
@@ -910,7 +910,7 @@ canvas {
   font-size: 12px;
 }
 footer {
-  background: #080707;
+  background: #080707bf;
   border-top: 1px solid var(--line);
 }
 footer .row {

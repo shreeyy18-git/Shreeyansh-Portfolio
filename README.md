@@ -1,6 +1,6 @@
 # Shreeyansh Asati • Video portfolio
 
-The hero scrubs through the uploaded sunglasses clip in both directions as you scroll. Phones use a smaller crop. Reduced motion and data saving default to a still image. The circular button toggles the animation.
+The full-page background scrubs through the uploaded sunglasses clip in both directions as you scroll. Phones use a smaller crop. Reduced motion and data saving default to a still image. The circular button toggles the animation.
 
 ## Run on your computer
 

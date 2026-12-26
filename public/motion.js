@@ -284,8 +284,7 @@ const motion = (() => {
   const control = document.getElementById("playback");
   const progress = control.querySelector(".progress");
   const mast = document.querySelector(".mast");
-  const home = document.getElementById("home");
-  const hero = home.querySelector(".hero");
+  const page = document.documentElement;
   let enabled = !reduced.matches && !navigator.connection?.saveData;
   let target = 0, position = 0, last = 0, frame = 0;
   const clamp = n => Math.min(1, Math.max(0, n));
@@ -308,12 +307,12 @@ const motion = (() => {
     seek();
   }
   function update() {
-    const y = -home.getBoundingClientRect().top;
+    const y = window.scrollY;
     mast.classList.toggle("scrolled", y > 12);
-    const exit = clamp(y / hero.offsetHeight);
+    const exit = clamp(y / page.clientHeight);
     film.parentNode.style.setProperty("--depth", clamp((exit - 0.62) / 0.38));
     if (!enabled) return;
-    target = exit;
+    target = clamp(y / Math.max(1, page.scrollHeight - page.clientHeight));
     if (!frame && position !== target) frame = requestAnimationFrame(draw);
   }
   function configure() {
@@ -346,5 +345,7 @@ const motion = (() => {
   });
   window.addEventListener("scroll", update, {passive:true});
   window.addEventListener("resize", update);
+  // Keep the timeline aligned when the projects list changes height.
+  new ResizeObserver(update).observe(document.body);
   configure();
 })();
