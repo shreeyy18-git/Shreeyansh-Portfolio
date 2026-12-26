@@ -289,9 +289,28 @@ const motion = (() => {
   let target = 0, position = 0, last = 0, frame = 0;
   const clamp = n => Math.min(1, Math.max(0, n));
 
+  // Play a short introduction once, then scrub the remaining footage.
+  let intro = window.scrollY <= 0, start = 0;
+  film.muted = true;
+  function captureIntro() {
+    if (!intro || !Number.isFinite(film.duration)) return;
+    position = start = clamp(film.currentTime / film.duration);
+    progress.style.setProperty("--time", position * 100);
+  }
+  function finishIntro() {
+    captureIntro();
+    intro = false;
+    film.pause();
+  }
+  film.addEventListener("timeupdate", () => {
+    if (!intro) return;
+    captureIntro();
+    if (start >= 0.3) finishIntro();
+  });
+
   // Let the decoder finish one seek before requesting the newest frame.
   function seek() {
-    if (!enabled || film.seeking || !Number.isFinite(film.duration)) return;
+    if (intro || !enabled || film.seeking || !Number.isFinite(film.duration)) return;
     const time = position * Math.max(0, film.duration - 1 / 48);
     if (Math.abs(time - film.currentTime) > 0.012) film.currentTime = time;
   }
@@ -312,12 +331,15 @@ const motion = (() => {
     const exit = clamp(y / page.clientHeight);
     film.parentNode.style.setProperty("--depth", clamp((exit - 0.62) / 0.38));
     if (!enabled) return;
-    target = clamp(y / Math.max(1, page.scrollHeight - page.clientHeight));
+    if (intro && y <= 0) return;
+    if (intro) finishIntro();
+    const fraction = clamp(y / Math.max(1, page.scrollHeight - page.clientHeight));
+    target = start + (1 - start) * fraction;
     if (!frame && position !== target) frame = requestAnimationFrame(draw);
   }
   function configure() {
     control.classList.toggle("running", enabled);
-    control.title = enabled ? "Pause scroll animation" : "Enable scroll animation";
+    control.title = enabled ? "Pause animation" : "Play animation";
     control.setAttribute("aria-label", control.title);
     if (enabled && !film.src) {
       film.preload = "auto";
@@ -326,10 +348,23 @@ const motion = (() => {
     }
     cancelAnimationFrame(frame);
     frame = 0;
+    if (!enabled) film.pause();
     update();
+    if (enabled && intro) {
+      film.play().catch(() => {
+        if (!intro || !enabled) return;
+        enabled = false;
+        configure();
+      });
+    }
   }
   control.onclick = () => {
     enabled = !enabled;
+    if (enabled && window.scrollY <= 0 && !intro) {
+      intro = true;
+      position = start = 0;
+      film.currentTime = 0;
+    }
     configure();
   };
   film.addEventListener("loadeddata", seek);
