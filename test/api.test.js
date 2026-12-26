@@ -93,8 +93,21 @@ test("a provider failure does not erase the other stats", async (t) => {
   assert.equal(res.body.leetcode, null);
 });
 
-test("no credentials enables browser edits only", async () => {
+test("missing password locks the editor", async () => {
   const {default: handler} = await import("../api/projects.js?browser");
-  assert.deepEqual((await call(handler, "GET")).body, {browser:true,locked:false});
+  assert.deepEqual((await call(handler, "GET")).body, {browser:true,locked:true});
+  assert.equal((await call(handler,"POST",{}, "anything")).code,503);
   assert.equal((await call(handler,"PUT",{})).code,403);
+});
+
+test("browser editor requires a valid password without a database", async (t) => {
+  const pass = "test-password-only";
+  process.env.ADMIN_PASSWORD = pass;
+  t.after(() => { delete process.env.ADMIN_PASSWORD; });
+  const { default: handler } = await import("../api/projects.js?locked");
+  for (const value of ["", "wrong"])
+    assert.equal((await call(handler, "POST", {}, value)).code, 401);
+  const valid = await call(handler, "POST", {}, pass);
+  assert.equal(valid.code, 200);
+  assert.equal(valid.body.browser, true);
 });

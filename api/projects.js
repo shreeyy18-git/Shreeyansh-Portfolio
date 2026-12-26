@@ -124,8 +124,7 @@ export function createHandler(store, adminPassword) {
       return fail(405, "Method not allowed.");
     if (store === catalog && !token) {
       if (method === "PUT") return fail(403, "Publishing is disabled.");
-      if (method === "GET") return reply(200, { browser: true, locked: !!adminPassword });
-      if (!adminPassword) return fail(403, "Use the browser editor.");
+      if (method === "GET") return reply(200, { browser: true, locked: true });
     }
     try {
       if (method !== "GET") {

@@ -9,7 +9,7 @@ The full-page background scrubs through the uploaded sunglasses clip in both dir
 3. Visit http://127.0.0.1:3000/ and http://127.0.0.1:3000/admin.
 4. The first run creates a private password in `.local/admin-password.txt`. The development server stores edits in `.local/projects.json`. Keep both files private. Your local password is independent of the preview and Vercel passwords.
 
-You can also open `public/index.html` directly to see the bundled projects and last recorded stats. Direct-file preview edits are browser-local and require local storage support.
+You can also open `public/index.html` directly to see the bundled projects and last recorded stats. Direct-file previews have no editor.
 
 ## Change the project list
 
@@ -23,8 +23,8 @@ Vercel Hobby is suitable for personal non-commercial use within its current term
 
 1. Use the extracted folder, including `api`, `public`, `package.json` and `vercel.json`. A private Git repository is optional. For a command-line deployment use `npx vercel` from that folder when ready to upload the site.
 2. Select **Other** as the framework preset. Set output to `public` and leave the build command empty. Keep the root at the folder containing `vercel.json`. Do not upload only the public folder.
-3. Visit `/admin`. By default edits persist in this browser only. Anyone can edit their own copy. Export projects before clearing site data or enabling publishing. You can replace public/projects.js in the repo with the exported file before enabling publishing.
-4. Optional login protection for the editor UI uses a server-only `ADMIN_PASSWORD` (minimum 10 characters, prefer 16+ random characters). Browser storage itself can always be edited locally.
+3. Visit `/admin`. By default edits persist in this browser only. The editor stays locked until you configure a password and redeploy. Export projects before clearing site data or enabling publishing. You can replace public/projects.js in the repo with the exported file before enabling publishing.
+4. The editor requires a server-only `ADMIN_PASSWORD` (minimum 10 characters, prefer 16+ random characters). Browser storage itself can always be edited locally.
 5. To publish saves to all visitors, set both `ADMIN_PASSWORD` and `PORTFOLIO_GITHUB_TOKEN` in Vercel Production and redeploy. Use a fine-grained GitHub token limited to shreeyy18-git/Shreeyansh-Portfolio with Contents read/write. Never put credentials in frontend code. Configure Vercel rate limiting for admin requests since app throttling is per instance.
 6. Each published save commits public/catalog.json to main and may trigger a Vercel build. Visitors may see cached data for up to 90 seconds. Browser drafts are separate and do not automatically publish.
 

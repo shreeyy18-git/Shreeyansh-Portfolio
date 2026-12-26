@@ -409,7 +409,7 @@
   const dialog = $("#panel"),
     body = $("#adminBody"),
     notice = $(".notice");
-  let browserOnly = offline, locked = false;
+  let browserOnly = offline;
   let password = "",
     generation = 0,
     busy = false;
@@ -433,8 +433,8 @@
     );
   }
   function signIn() {
-    if (browserOnly && !locked) {
-      listProjects();
+    if (offline) {
+      setPanel("<p>Open the hosted website to sign in and manage projects.</p>");
       return;
     }
     setPanel(
@@ -458,6 +458,7 @@
         if (generation !== ticket) return;
         password = key;
         revision = result.revision;
+        browserOnly = !!result.browser;
         if (!browserOnly) projects = result.projects ?? [...PROJECTS];
         resetProjects();
         listProjects();
@@ -504,7 +505,7 @@
           .join("") +
         '<div class="actions">' +
         button("Export projects", 'id="exportList"') +
-        button(browserOnly && !locked ? "Done" : "Sign out", 'id="signOut"') +
+        button("Sign out", 'id="signOut"') +
         "</div>",
     );
     $("#signOut").onclick = closePanel;
@@ -538,6 +539,9 @@
     notice.textContent = "Saving…";
     try {
       if (browserOnly) {
+        const auth = await api("projects", "POST", password);
+        if (ticket !== generation) return;
+        if (!auth.browser) throw Error("Settings changed. Reload and sign in again.");
         localStorage.setItem("shreeyansh.catalog", JSON.stringify(next));
         projects = next;
       } else {
@@ -726,7 +730,6 @@
       .then((data) => {
         if (data.browser) {
           browserOnly = true;
-          locked = data.locked;
           readDraft();
           resetProjects(false);
           return;
