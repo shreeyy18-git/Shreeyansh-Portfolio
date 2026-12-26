@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090607" />
+    <title>Shreeyansh Asati — AI &amp; Machine Learning Engineer</title>
+    <meta
+      name="description"
+      content="Projects by Shreeyansh Asati in generative AI, machine learning, computer vision, speech and 3D design."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="assets/anton.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="assets/hero.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="cinema" aria-hidden="true">
+      <video
+        muted
+        playsinline
+        preload="none"
+        id="film"
+        poster="assets/hero.webp"
+        disablepictureinpicture
+      ></video>
+      <div class="shade"></div>
+    </div>
+    <header class="mast wrap">
+      <a class="mark" href="#home" aria-label="Shreeyansh Asati home"
+        ><svg
+          viewBox="0 0 74 42"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            fill="#f5f9ff"
+            d="M39 4H16L4 17l4 7h14l-6 7H3l-3 7h20l13-15-4-6H15l6-6h12Z"
+          />
+          <path fill="#ff393b" d="M22 38 48 3l13 35H42l-3-7h11l-4-13-15 20Z" />
+          <circle cx="68" cy="34.3" r="4.4" fill="#ff393b" /></svg
+      ></a>
+      <a href="#contact" class="available"><i></i> Available for work</a>
+      <button
+        id="openMenu"
+        class="menu"
+        aria-controls="navigation"
+        aria-label="Open navigation"
+        aria-haspopup="dialog"
+      >
+        <span>Menu</span><b></b>
+      </button>
+    </header>
+    <dialog id="navigation">
+      <div class="wrap">
+        <div class="row">
+          <a class="mark" href="#home" aria-label="Home"
+            ><svg
+              viewBox="0 0 74 42"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                fill="#f5f9ff"
+                d="M39 4H16L4 17l4 7h14l-6 7H3l-3 7h20l13-15-4-6H15l6-6h12Z"
+              />
+              <path
+                fill="#ff393b"
+                d="M22 38 48 3l13 35H42l-3-7h11l-4-13-15 20Z"
+              />
+              <circle cx="68" cy="34.3" r="4.4" fill="#ff393b" /></svg></a
+          ><button class="circle" aria-label="Close menu" data-close>
+            <svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m5 5 14 14M19 5 5 19" />
+            </svg>
+          </button>
+        </div>
+        <nav>
+          <a href="#home"
+            ><small>01</small>Home<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#projects"
+            ><small>02</small>Projects<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#about"
+            ><small>03</small>About me<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#skills"
+            ><small>04</small>Skills<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#experience"
+            ><small>05</small>Experience<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#stack"
+            ><small>06</small>Tech stack<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#stats"
+            ><small>07</small>Coding stats<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="#contact"
+            ><small>08</small>Contact<svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+        <div class="socials">
+          <a
+            href="https://github.com/SHREEYANSHGIT"
+            aria-label="GitHub"
+            title="GitHub"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M12 .7A11.5 11.5 0 0 0 8.4 23.1c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2A11.8 11.8 0 0 1 15 6.4C17.2 4.9 18.2 5.2 18.2 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"
+              /></svg></a
+          ><a
+            href="https://www.linkedin.com/in/shreeyansh-asati-18shreey/"
+            aria-label="LinkedIn"
+            title="LinkedIn"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect
+                x="1.5"
+                y="1.5"
+                width="21"
+                height="21"
+                rx="4"
+                stroke="none"
+                fill="currentColor"
+              />
+              <path
+                stroke="#0a1020"
+                stroke-width="2.6"
+                d="M7 10v8m4.5-8v8m0-5c1-4 6-4 6 0v5M7 6.5v.1"
+              /></svg></a
+          ><a
+            href="https://leetcode.com/u/g6qrLjNF5S/"
+            aria-label="LeetCode"
+            title="LeetCode"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <g stroke-width="2.65">
+                <path
+                  d="M15 2 5 12q-2 2 0 5l4 4q2.5 2 5.5 0l2.5-2.5M9 8q3-3 6-.5l2.5 2.5"
+                />
+                <path d="M11 14.5h10" />
+              </g></svg
+          ></a>
+        </div>
+      </div>
+    </dialog>
+    <main>
+      <div id="home">
+      <section class="hero wrap">
+        <div class="intro">
+          <div class="hello">Hello, I’m</div>
+          <h1>Shreeyansh<br />Asati<span>.</span></h1>
+          <h2>AI &amp; Machine Learning Engineer</h2>
+          <p>
+            I build AI applications that understand speech, recognize images and
+            answer questions from documents.
+          </p>
+          <a class="btn primary" href="#projects"
+            >View projects
+            <svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </div>
+        <aside class="figs" aria-label="Portfolio at a glance">
+          <a href="#projects"
+            ><strong id="workTotal">23</strong
+            ><span>Portfolio<br />projects</span></a
+          >
+          <a href="#stats"
+            ><strong id="lcTotal">247</strong
+            ><span>LeetCode<br />solved</span></a
+          >
+          <a href="#stats"
+            ><strong id="repoTotal">20</strong><span>GitHub<br />repos</span></a
+          >
+        </aside>
+        <div class="heroBase">
+          <div class="socials">
+            <a
+              href="https://github.com/SHREEYANSHGIT"
+              aria-label="GitHub"
+              title="GitHub"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg
+                class="icon"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  fill="currentColor"
+                  stroke="none"
+                  d="M12 .7A11.5 11.5 0 0 0 8.4 23.1c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2A11.8 11.8 0 0 1 15 6.4C17.2 4.9 18.2 5.2 18.2 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"
+                /></svg></a
+            ><a
+              href="https://www.linkedin.com/in/shreeyansh-asati-18shreey/"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg
+                class="icon"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect
+                  x="1.5"
+                  y="1.5"
+                  width="21"
+                  height="21"
+                  rx="4"
+                  stroke="none"
+                  fill="currentColor"
+                />
+                <path
+                  stroke="#0a1020"
+                  stroke-width="2.6"
+                  d="M7 10v8m4.5-8v8m0-5c1-4 6-4 6 0v5M7 6.5v.1"
+                /></svg></a
+            ><a
+              href="https://leetcode.com/u/g6qrLjNF5S/"
+              aria-label="LeetCode"
+              title="LeetCode"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg
+                class="icon"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <g stroke-width="2.65">
+                  <path
+                    d="M15 2 5 12q-2 2 0 5l4 4q2.5 2 5.5 0l2.5-2.5M9 8q3-3 6-.5l2.5 2.5"
+                  />
+                  <path d="M11 14.5h10" />
+                </g></svg
+            ></a>
+          </div>
+          <a href="#projects" class="scroll"><i></i>Scroll to animate</a>
+          <button
+            id="playback"
+            class="circle"
+            aria-label="Enable scroll animation"
+            title="Enable scroll animation"
+          >
+            <svg class="progress" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="23" pathLength="100" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="play">
+              <path fill="currentColor" d="M6 4 20 12 6 20Z" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="pause">
+              <path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+      </div>
+      <div class="content">
+        <section id="projects" class="section">
+          <div class="wrap">
+            <div class="row projectHead">
+              <h2 id="projectHeading">Selected projects<span>.</span></h2>
+              <button
+                id="all"
+                class="textLink"
+                aria-expanded="false"
+                aria-controls="catalog"
+              >
+                View all projects
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 19 19 5M6 5h13v13" />
+                </svg>
+              </button>
+            </div>
+            <div id="catalog" hidden>
+              <div class="row">
+                <label class="search"
+                  ><svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="10" cy="10" r="6.8" />
+                    <path d="m15 15 6 6" /></svg
+                  ><input
+                    id="search"
+                    type="search"
+                    placeholder="Search projects or tools"
+                    aria-label="Search projects" /></label
+                ><span id="count" role="status"></span>
+              </div>
+              <div class="filters" id="filters"></div>
+            </div>
+            <div id="work"></div>
+            <button id="more" class="btn ghost" hidden>
+              Show more
+              <svg
+                class="icon"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 4v16m-7-7 7 7 7-7" />
+              </svg>
+            </button>
+          </div>
+        </section>
+        <section id="about" class="section">
+          <div class="wrap bio">
+            <div class="profile tilt">
+              <img
+                width="1164"
+                height="1351"
+                loading="lazy"
+                src="assets/shreeyansh.webp"
+                alt="Studio portrait of Shreeyansh Asati"
+              />
+              <div class="signature">Shreeyansh Asati</div>
+            </div>
+            <div>
+              <span class="overline">About me</span>
+              <h2>AI engineer<span>.</span><br />3D designer<span>.</span></h2>
+              <p>
+                I’m Shreeyansh Asati. I’m drawn to problems where the input is
+                messy, like a short voice recording, a stack of PDFs or an image
+                from a phone.
+              </p>
+              <p>
+                My work spans data preparation, model training and the interface
+                people use. Designing 3D environments taught me to pay attention
+                to how a scene feels. I bring that same eye to the software I
+                build.
+              </p>
+              <a class="textLink" href="#contact"
+                >Get in touch
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 19 19 5M6 5h13v13" /></svg
+              ></a>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="skills">
+          <div class="wrap">
+            <h2>Skills<span>.</span></h2>
+            <div class="skills">
+              <article class="tilt">
+                <canvas data-art="orbit" aria-hidden="true"></canvas>
+                <h3>Generative AI</h3>
+                <p>
+                  I build assistants that search documents, cite sources and use
+                  tools to complete tasks.
+                </p>
+              </article>
+              <article class="tilt">
+                <canvas data-art="cube" aria-hidden="true"></canvas>
+                <h3>Computer vision</h3>
+                <p>
+                  I use OpenCV, YOLO and convolutional networks to detect
+                  objects and classify images.
+                </p>
+              </article>
+              <article class="tilt">
+                <canvas data-art="wave" aria-hidden="true"></canvas>
+                <h3>Deep learning</h3>
+                <p>
+                  I train neural networks on speech and tabular data, then test
+                  how they handle new examples.
+                </p>
+              </article>
+              <article class="tilt">
+                <canvas data-art="knot" aria-hidden="true"></canvas>
+                <h3>3D design</h3>
+                <p>
+                  I create environments, motion and graphics with Blender,
+                  Unreal Engine and After Effects.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="experience">
+          <div class="wrap columns">
+            <div>
+              <span class="overline">Project timeline</span>
+              <h2>Experience<span>.</span></h2>
+            </div>
+            <div class="timeline">
+              <article>
+                <small>Nov – Dec 2026</small>
+                <h3>StudentGPT</h3>
+                <p>
+                  Built a search assistant that lets faculty ask questions about
+                  student records and verify answers against original documents.
+                </p>
+              </article>
+              <article>
+                <small>Jul – Oct 2026</small>
+                <h3>AI code review & classification</h3>
+                <p>
+                  Connected CodeGuardian AI to GitHub pull requests. Evaluated
+                  image and symptom models for an educational skin health demo.
+                </p>
+              </article>
+              <article>
+                <small>Feb – Jun 2026</small>
+                <h3>Speech & document retrieval</h3>
+                <p>
+                  Trained a speech model for five Indian languages and built a
+                  medical document assistant using LangChain and FastAPI.
+                </p>
+              </article>
+              <article>
+                <small>Dec 2025 – Jan 2026</small>
+                <h3>Fraud detection & product design</h3>
+                <p>
+                  Combined payment rules with a random forest to detect fraud.
+                  Built a campus meal finder as a solo GDG project.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="stack">
+          <div class="wrap">
+            <h2>Tech stack<span>.</span></h2>
+            <div id="toolFilters" class="filters"></div>
+            <div id="tools"></div>
+          </div>
+        </section>
+        <section class="section" id="stats">
+          <div class="wrap">
+            <div class="row">
+              <h2>Coding stats<span>.</span></h2>
+              <button id="refresh" class="textLink">
+                Refresh stats
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 4v16m-7-7 7 7 7-7" />
+                </svg>
+              </button>
+            </div>
+            <div class="platforms">
+              <article class="tilt">
+                <a
+                  class="platform"
+                  href="https://github.com/SHREEYANSHGIT"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ><svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      fill="currentColor"
+                      stroke="none"
+                      d="M12 .7A11.5 11.5 0 0 0 8.4 23.1c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2A11.8 11.8 0 0 1 15 6.4C17.2 4.9 18.2 5.2 18.2 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"
+                    /></svg
+                  >GitHub
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 19 19 5M6 5h13v13" /></svg
+                ></a>
+                <div aria-live="polite" id="gitStats"></div>
+              </article>
+              <article class="tilt">
+                <a
+                  class="platform"
+                  href="https://leetcode.com/u/g6qrLjNF5S/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ><svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <g stroke-width="2.65">
+                      <path
+                        d="M15 2 5 12q-2 2 0 5l4 4q2.5 2 5.5 0l2.5-2.5M9 8q3-3 6-.5l2.5 2.5"
+                      />
+                      <path d="M11 14.5h10" />
+                    </g></svg
+                  >LeetCode
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 19 19 5M6 5h13v13" /></svg
+                ></a>
+                <div aria-live="polite" id="lcStats"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="contact">
+          <div class="wrap">
+            <div class="columns">
+              <div>
+                <span class="overline">Contact me</span>
+                <h2>Let’s work<br />together<span>.</span></h2>
+                <p>Have a project in mind or an opportunity to share?</p>
+              </div>
+              <div class="reach">
+                <div class="row">
+                  <a href="mailto:shreeyanshasati0@gmail.com"
+                    >shreeyanshasati0@gmail.com</a
+                  ><button id="copy" aria-label="Copy email" class="circle">
+                    <svg
+                      class="icon"
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="8" y="8" width="13" height="13" rx="2" />
+                      <path
+                        d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <span id="copyStatus" role="status"></span>
+                <a
+                  href="https://github.com/SHREEYANSHGIT"
+                  class="row"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >GitHub
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 19 19 5M6 5h13v13" /></svg></a
+                ><a
+                  href="https://www.linkedin.com/in/shreeyansh-asati-18shreey/"
+                  class="row"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >LinkedIn
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 19 19 5M6 5h13v13" /></svg></a
+                ><a
+                  href="https://leetcode.com/u/g6qrLjNF5S/"
+                  class="row"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >LeetCode
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 19 19 5M6 5h13v13" /></svg
+                ></a>
+              </div>
+            </div>
+          </div>
+        </section>
+        <footer>
+          <div class="wrap row">
+            <a class="mark" href="#home" aria-label="Home"
+              ><svg
+                viewBox="0 0 74 42"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#f5f9ff"
+                  d="M39 4H16L4 17l4 7h14l-6 7H3l-3 7h20l13-15-4-6H15l6-6h12Z"
+                />
+                <path
+                  fill="#ff393b"
+                  d="M22 38 48 3l13 35H42l-3-7h11l-4-13-15 20Z"
+                />
+                <circle cx="68" cy="34.3" r="4.4" fill="#ff393b" /></svg></a
+            ><small>© 2026 Shreeyansh Asati</small
+            ><button id="admin">
+              <svg
+                class="icon"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="5" y="10" width="14" height="11" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
+              </svg>
+              Admin</button
+            ><a class="circle" href="#home" aria-label="Back to top"
+              ><svg
+                class="icon"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 20V4m-7 7 7-7 7 7" /></svg
+            ></a>
+          </div>
+        </footer>
+      </div>
+    </main>
+    <dialog id="showcase" aria-label="Project details">
+      <button class="circle x" aria-label="Close details" data-close>
+        <svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m5 5 14 14M19 5 5 19" />
+        </svg>
+      </button>
+      <div id="details"></div>
+    </dialog>
+    <dialog id="panel" aria-label="Project admin">
+      <div class="dialogBar">
+        <h3>Project admin</h3>
+        <button id="close" aria-label="Close and sign out">
+          <svg
+            class="icon"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m5 5 14 14M19 5 5 19" />
+          </svg>
+        </button>
+      </div>
+      <div id="adminBody"></div>
+      <p class="notice" role="status"></p>
+    </dialog>
+    <div hidden>
+      <span id="symbol-arrow"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 12h16m-7-7 7 7-7 7" /></svg></span
+      ><span id="symbol-down"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 4v16m-7-7 7 7 7-7" /></svg></span
+      ><span id="symbol-up"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 20V4m-7 7 7-7 7 7" /></svg></span
+      ><span id="symbol-out"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 19 19 5M6 5h13v13" /></svg></span
+      ><span id="symbol-menu"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18" /></svg></span
+      ><span id="symbol-close"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m5 5 14 14M19 5 5 19" /></svg></span
+      ><span id="symbol-mail"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2" y="4.5" width="20" height="15" rx="3" />
+          <path d="m3 6 9 7 9-7" /></svg></span
+      ><span id="symbol-search"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="10" cy="10" r="6.8" />
+          <path d="m15 15 6 6" /></svg></span
+      ><span id="symbol-copy"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path
+            d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"
+          /></svg></span
+      ><span id="symbol-github"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M12 .7A11.5 11.5 0 0 0 8.4 23.1c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2A11.8 11.8 0 0 1 15 6.4C17.2 4.9 18.2 5.2 18.2 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"
+          /></svg></span
+      ><span id="symbol-linkedin"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect
+            x="1.5"
+            y="1.5"
+            width="21"
+            height="21"
+            rx="4"
+            stroke="none"
+            fill="currentColor"
+          />
+          <path
+            stroke="#0a1020"
+            stroke-width="2.6"
+            d="M7 10v8m4.5-8v8m0-5c1-4 6-4 6 0v5M7 6.5v.1"
+          /></svg></span
+      ><span id="symbol-leetcode"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g stroke-width="2.65">
+            <path
+              d="M15 2 5 12q-2 2 0 5l4 4q2.5 2 5.5 0l2.5-2.5M9 8q3-3 6-.5l2.5 2.5"
+            />
+            <path d="M11 14.5h10" />
+          </g></svg></span
+      ><span id="symbol-code"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            stroke-width="2.25"
+            d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"
+          /></svg></span
+      ><span id="symbol-lock"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="5" y="10" width="14" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg></span
+      ><span id="symbol-plus"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 12h16M12 4v16" /></svg></span
+      ><span id="symbol-check"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m4 12 5 5L20 6" /></svg></span
+      ><span id="symbol-edit"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m5 15 11-11a2 2 0 0 1 3 3L8 18l-5 2Z" /></svg></span
+      ><span id="symbol-trash"
+        ><svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 6h18m-15 0 1 15h10l1-15M10 6V3h4v3m-4 4v7m4-7v7" /></svg
+      ></span>
+    </div>
+    <script src="icons.js"></script>
+    <script src="projects.js"></script>
+    <script src="motion.js"></script>
+    <script src="site.js"></script>
+  </body>
+</html>
