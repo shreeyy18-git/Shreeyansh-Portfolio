@@ -289,59 +289,28 @@ const motion = (() => {
   let target = 0, position = 0, last = 0, frame = 0;
   const clamp = n => Math.min(1, Math.max(0, n));
 
-  let playingTop = false, blocked = false, attempt = 0;
-  film.defaultMuted = film.muted = film.playsInline = true;
-
-  function reflect() {
-    const active = enabled && !blocked;
-    control.classList.toggle("running", active);
-    control.title = active ? "Pause animation" : "Play animation";
-    control.setAttribute("aria-label", control.title);
+  // Play a short introduction once, then scrub the remaining footage.
+  let intro = window.scrollY <= 0, start = 0;
+  film.muted = true;
+  function captureIntro() {
+    if (!intro || !Number.isFinite(film.duration)) return;
+    position = start = clamp(film.currentTime / film.duration);
+    progress.style.setProperty("--time", position * 100);
   }
-
-  function autoplay() {
-    if (!enabled || playingTop || window.scrollY > 1 || document.hidden) return;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    playingTop = true;
-    blocked = false;
-    film.autoplay = film.loop = true;
-    film.muted = true;
-    const id = ++attempt;
-    reflect();
-    film.play().catch(() => {
-      if (id !== attempt) return;
-      playingTop = false;
-      film.autoplay = false;
-      blocked = true;
-      reflect();
-    });
-  }
-  function stopPlayback() {
-    attempt++;
-    playingTop = blocked = false;
-    film.autoplay = film.loop = false;
+  function finishIntro() {
+    captureIntro();
+    intro = false;
     film.pause();
-    reflect();
   }
   film.addEventListener("timeupdate", () => {
-    if (!playingTop || !film.duration) return;
-    position = film.currentTime / film.duration;
-    progress.style.setProperty("--time", position * 100);
-  });
-  for (const event of ["pointerdown", "keydown", "touchend"]) {
-    window.addEventListener(event, e => {
-      if (blocked && !control.contains(e.target)) autoplay();
-    }, { passive: true });
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && playingTop) stopPlayback();
-    else if (!document.hidden) update();
+    if (!intro) return;
+    captureIntro();
+    if (start >= 0.3) finishIntro();
   });
 
   // Let the decoder finish one seek before requesting the newest frame.
   function seek() {
-    if (playingTop || !enabled || film.seeking || !Number.isFinite(film.duration)) return;
+    if (intro || !enabled || film.seeking || !Number.isFinite(film.duration)) return;
     const time = position * Math.max(0, film.duration - 1 / 48);
     if (Math.abs(time - film.currentTime) > 0.012) film.currentTime = time;
   }
@@ -362,32 +331,40 @@ const motion = (() => {
     const exit = clamp(y / page.clientHeight);
     film.parentNode.style.setProperty("--depth", clamp((exit - 0.62) / 0.38));
     if (!enabled) return;
-    if (y <= 1) {
-      film.style.transform = "";
-      if (!blocked) autoplay();
-      return;
-    }
-    if (playingTop || blocked) stopPlayback();
+    if (intro && y <= 0) return;
+    if (intro) finishIntro();
     const fraction = clamp(y / Math.max(1, page.scrollHeight - page.clientHeight));
-    target = fraction;
+    target = start + (1 - start) * fraction;
     if (!frame && position !== target) frame = requestAnimationFrame(draw);
   }
   function configure() {
-    reflect();
+    control.classList.toggle("running", enabled);
+    control.title = enabled ? "Pause animation" : "Play animation";
+    control.setAttribute("aria-label", control.title);
     if (enabled && !film.src) {
-      film.autoplay = window.scrollY <= 1 && !document.hidden;
       film.preload = "auto";
       film.src = matchMedia("(max-width:760px) and (orientation:portrait)").matches
         ? "assets/mobile.mp4" : "assets/hero.mp4";
     }
     cancelAnimationFrame(frame);
     frame = 0;
-    if (!enabled) stopPlayback();
+    if (!enabled) film.pause();
     update();
+    if (enabled && intro) {
+      film.play().catch(() => {
+        if (!intro || !enabled) return;
+        enabled = false;
+        configure();
+      });
+    }
   }
   control.onclick = () => {
-    if (blocked) return autoplay();
     enabled = !enabled;
+    if (enabled && window.scrollY <= 0 && !intro) {
+      intro = true;
+      position = start = 0;
+      film.currentTime = 0;
+    }
     configure();
   };
   film.addEventListener("loadeddata", seek);
