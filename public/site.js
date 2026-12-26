@@ -409,7 +409,25 @@
   const dialog = $("#panel"),
     body = $("#adminBody"),
     notice = $(".notice");
-  let browserOnly = offline;
+  let browserOnly = offline, published = null, dirty = false;
+  // Without a server token every visitor reads the same deployed file.
+  async function getPortfolio() {
+    const data = await api("projects");
+    if (!data.browser) return data;
+    const response = await fetch("/catalog.json", {cache:"no-store",signal:AbortSignal.timeout(6000)});
+    if (response.status === 404) return {...data, revision:"initial"};
+    if (!response.ok) throw Error("Could not load published portfolio");
+    const shared = await response.json();
+    return {...shared, browser:true};
+  }
+  function applyPublished(data) {
+    published = data;
+    browserOnly = !!data.browser;
+    revision = data.revision;
+    projects = data.projects ?? [...PROJECTS];
+    renderProfile(data.profile);
+    resetProjects(false);
+  }
   let password = "",
     generation = 0,
     busy = false;
@@ -457,9 +475,12 @@
         const result = await api("projects", "POST", key);
         if (generation !== ticket) return;
         password = key;
-        revision = result.revision;
-        browserOnly = !!result.browser;
-        if (!browserOnly) { projects = result.projects ?? [...PROJECTS]; renderProfile(result.profile); }
+        if (result.browser) {
+          if (!published?.browser) throw Error("Reload the site to load the latest portfolio.");
+          dirty = readDraft();
+        } else {
+          applyPublished(result);
+        }
         resetProjects();
         listProjects();
       } catch (err) {
@@ -553,13 +574,18 @@
       save(projects, {...profile, ...changes});
     };
   }
+  function hasDraft() {
+    try { return !!localStorage.getItem("shreeyansh.catalog"); }
+    catch { return false; }
+  }
   function listProjects() {
     setPanel(
       (browserOnly
-        ? "<p>" +
-          "Saved only in this browser. Visitors see the published version. Export a backup before clearing browser data." +
-          "</p>"
-        : "<p>Changes are visible to all visitors after saving.</p>") +
+        ? (dirty ? '<p>Unpublished changes on this device. Publish to update the site for everyone.</p>' +
+          button("Publish changes", 'id="publishDraft"', "primary") + button("Discard draft", 'id="discardDraft"')
+          : "<p>Save your edits as a draft, then choose Publish changes to update the public site.</p>")
+        : "<p>Changes are visible to all visitors after saving.</p>" +
+          (hasDraft() ? button("Publish previous browser draft", 'id="recoverDraft"') : "")) +
         '<div class="actions sectionButtons">' + button("Edit About", 'id="editAbout"') + button("Edit Experience", 'id="editExperience"') + '</div>' +
         '<div class="row"><strong>' +
         projects.length +
@@ -593,6 +619,21 @@
         button("Sign out", 'id="signOut"') +
         "</div>",
     );
+    if ($("#recoverDraft")) $("#recoverDraft").onclick = () => {
+      if (!confirm("Replace the published portfolio with the projects and profile saved on this device?")) return;
+      const draft = JSON.parse(localStorage.getItem("shreeyansh.catalog"));
+      save(Array.isArray(draft) ? draft : draft.projects, draft.profile || profile, true);
+    };
+    if ($("#publishDraft")) {
+      $("#publishDraft").onclick = publishDraft;
+      $("#discardDraft").onclick = () => {
+        if (!confirm("Discard all unpublished edits on this device?")) return;
+        localStorage.removeItem("shreeyansh.catalog");
+        dirty = false;
+        applyPublished(published);
+        listProjects();
+      };
+    }
     $("#editAbout").onclick = () => editSection(false);
     $("#editExperience").onclick = () => editSection(true);
     $("#signOut").onclick = closePanel;
@@ -618,7 +659,39 @@
       (b) => (b.onclick = () => confirmDelete(+b.dataset.delete)),
     );
   }
-  async function save(next, nextProfile = profile) {
+  function publishDraft() {
+    setPanel(`<form><h3>Publish to everyone</h3>
+      <p>Publish About, Experience and Projects to shreeyy18-git/Shreeyansh-Portfolio on main. Vercel will rebuild the site.</p>
+      <p>Use a <a class="textLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">fine-grained GitHub token</a> limited to this repository with Contents read and write access. This site sends it through its server to GitHub for this save only.</p>
+      <label>GitHub token<input type="password" required autocomplete="off" name="publishToken"></label>
+      <p>For password-only publishing, set PORTFOLIO_GITHUB_TOKEN in Vercel Production and redeploy.</p>
+      <div class="actions"><button class="btn primary">Publish now</button>${button("Cancel",'id="cancelPublish"')}</div></form>`);
+    $("#cancelPublish").onclick = listProjects;
+    body.querySelector("form").onsubmit = async e => {
+      e.preventDefault();
+      if (busy) return;
+      const field = e.target.elements.publishToken;
+      const publishToken = field.value.trim();
+      field.value = "";
+      const ticket = generation;
+      busy = true;
+      notice.textContent = "Publishing…";
+      try {
+        const data = await api("projects", "PUT", password, {revision,projects,profile,publishToken});
+        if (ticket !== generation) return;
+        localStorage.removeItem("shreeyansh.catalog");
+        dirty = false;
+        applyPublished({...data,browser:true});
+        listProjects();
+        notice.textContent = "Saved to GitHub. Visitors will see the changes after Vercel finishes deploying.";
+      } catch (err) {
+        if (ticket === generation) notice.textContent = err.message;
+      } finally {
+        if (ticket === generation) busy = false;
+      }
+    };
+  }
+  async function save(next, nextProfile = profile, recovered = false) {
     if (busy) return;
     busy = true;
     const ticket = generation;
@@ -629,7 +702,8 @@
         const auth = await api("projects", "POST", password);
         if (ticket !== generation) return;
         if (!auth.browser) throw Error("Settings changed. Reload and sign in again.");
-        localStorage.setItem("shreeyansh.catalog", JSON.stringify({projects:next,profile:nextProfile}));
+        localStorage.setItem("shreeyansh.catalog", JSON.stringify({projects:next,profile:nextProfile,revision}));
+        dirty = true;
         renderProfile(nextProfile);
         projects = next;
       } else {
@@ -639,13 +713,14 @@
           profile: nextProfile,
         });
         if (ticket !== generation) return;
+        if (recovered) localStorage.removeItem("shreeyansh.catalog");
         revision = result.revision;
         projects = result.projects;
         renderProfile(result.profile);
       }
       resetProjects();
       listProjects();
-      notice.textContent = browserOnly ? "Saved in this browser." : "Portfolio published.";
+      notice.textContent = browserOnly ? "Draft saved. Choose Publish changes to make it public." : "Portfolio published.";
     } catch (err) {
       if (ticket === generation) {
         notice.textContent = err.message;
@@ -776,6 +851,7 @@
     generation++;
     busy = false;
     password = "";
+    if (browserOnly && published) applyPublished(published);
     setPanel("");
     if (
       !offline &&
@@ -789,15 +865,20 @@
     try {
       const draft = JSON.parse(localStorage.getItem("shreeyansh.catalog"));
       const stored = Array.isArray(draft) ? draft : draft?.projects;
-      if (draft?.profile) renderProfile(draft.profile);
+
       if (
         Array.isArray(stored) &&
         stored.every(
           (p) => typeof p?.title === "string" && typeof p.tags === "string",
         )
-      )
+      ) {
+        if (draft?.profile) renderProfile(draft.profile);
+        revision = draft.revision || "initial";
         projects = stored;
+        return true;
+      }
     } catch {}
+    return false;
   }
   navigation();
   filterButtons(
@@ -818,35 +899,18 @@
   let ready;
   if (offline) { readDraft(); resetProjects(); }
   else {
-    ready = api("projects")
-      .then((data) => {
-        if (data.browser) {
-          browserOnly = true;
-          readDraft();
-          resetProjects(false);
-          return;
-        }
-        revision = data.revision;
-        if (data.projects) {
-          renderProfile(data.profile);
-          projects = data.projects;
-          resetProjects(false);
-        }
-      })
+    ready = getPortfolio().then(applyPublished)
       .catch(() => {
         $("#count").textContent +=
           " · Saved catalog unavailable, showing bundled projects.";
       });
     async function checkUpdates() {
-      if (browserOnly || dialog.open || document.hidden) return;
+      if (dialog.open || document.hidden) return;
       const ticket = generation;
       try {
-        const data = await api("projects");
+        const data = await getPortfolio();
         if (ticket !== generation || dialog.open || !data.projects || data.revision === revision) return;
-        revision = data.revision;
-        renderProfile(data.profile);
-        projects = data.projects;
-        resetProjects(false);
+        applyPublished(data);
       } catch { /* Keep the last successful render during network outages. */ }
     }
     setInterval(checkUpdates, 30000);
@@ -856,7 +920,7 @@
       if (!document.hidden) refresh();
     }, 300000);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) refresh();
+      if (!document.hidden) { refresh(); checkUpdates(); }
     });
   }
   if (location.pathname === "/admin" || location.hash === "#admin") openAdmin();

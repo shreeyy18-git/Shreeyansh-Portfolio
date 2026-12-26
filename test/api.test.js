@@ -114,3 +114,37 @@ test("browser editor requires a valid password without a database", async (t) =>
   assert.equal(valid.code, 200);
   assert.equal(valid.body.browser, true);
 });
+
+test("one-time publishing requires admin auth, excludes credentials and rejects stale edits", async t => {
+  const password = "test-password-only";
+  const publishToken = "github_pat_" + "x".repeat(30);
+  const original = globalThis.fetch;
+  process.env.ADMIN_PASSWORD = password;
+  delete process.env.PORTFOLIO_GITHUB_TOKEN;
+  t.after(() => { globalThis.fetch = original; delete process.env.ADMIN_PASSWORD; });
+  const { default: handler } = await import("../api/projects.js?publish");
+  let file;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(options.headers.Authorization, "Bearer " + publishToken);
+    if (!options.body) return file ? result(200, file) : result(404, {});
+    const body = JSON.parse(options.body);
+    assert.equal(body.sha, file?.sha);
+    file = { content: body.content, sha: "sha-1" };
+    return result(200, {content:file});
+  };
+  const profile = {name:"Test", heading:"Engineer", bio:"About", experience:[{dates:"2026",title:"Developer",description:"Work"}]};
+  const payload = {revision:"initial", projects, profile, publishToken};
+  assert.equal((await call(handler,"PUT",payload,"wrong")).code,401);
+  assert.equal(file,undefined);
+  const published = await call(handler,"PUT",payload,password);
+  assert.equal(published.code,200);
+  const saved = Buffer.from(file.content,"base64").toString();
+  assert.equal(saved, JSON.stringify(published.body));
+  assert.equal(saved.includes(publishToken),false);
+  assert.equal(saved.includes(password),false);
+  assert.equal((await call(handler,"PUT",payload,password)).code,409);
+  payload.revision = published.body.revision;
+  profile.experience = [];
+  assert.equal((await call(handler,"PUT",payload,password)).code,200);
+  assert.equal(JSON.parse(Buffer.from(file.content,"base64")).profile.experience.length,0);
+});

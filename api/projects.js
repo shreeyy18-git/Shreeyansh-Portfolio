@@ -82,13 +82,13 @@ function cleanProfile(value) {
 
 // GitHub checks the file SHA atomically, so a stale editor cannot overwrite edits.
 const file = "https://api.github.com/repos/shreeyy18-git/Shreeyansh-Portfolio/contents/public/catalog.json";
-async function github(body) {
+async function github(body, credential = token) {
   return fetch(body ? file : file + "?ref=main", {
     method: body ? "PUT" : "GET",
     redirect: "error",
     signal: AbortSignal.timeout(5000),
     headers: {
-      Authorization: "Bearer " + token,
+      Authorization: "Bearer " + credential,
       "Content-Type": "application/json",
       "User-Agent": "Shreeyansh-Portfolio",
     },
@@ -120,16 +120,29 @@ const catalog = {
     const data = JSON.parse(Buffer.from(content, "base64").toString());
     return { revision: sha, projects: clean(Array.isArray(data) ? data : data.projects), profile: cleanProfile(data.profile) };
   },
-  async save(revision, next) {
+  async save(revision, next, credential = token) {
+    // Browser-mode clients read the deployed JSON revision. GitHub needs the
+    // current file SHA for an atomic write, including on the first migration.
+    let sha = revision === "initial" ? undefined : revision;
+    if (!token) {
+      const current = await github(undefined, credential);
+      if (current.ok) {
+        const existing = await current.json();
+        const data = JSON.parse(Buffer.from(existing.content, "base64").toString());
+        if ((data.revision || existing.sha) !== revision) return false;
+        sha = existing.sha;
+      } else if (current.status !== 404) throw Error();
+      else if (revision !== "initial") return false;
+    }
     const response = await github({
       message: "Update public portfolio from admin",
       branch: "main",
-      sha: revision === "initial" ? undefined : revision,
-      content: Buffer.from(JSON.stringify({projects: next.projects, profile: next.profile})).toString("base64"),
-    });
+      sha,
+      content: Buffer.from(JSON.stringify(next)).toString("base64"),
+    }, credential);
     if (response.status === 409 || response.status === 422) return false;
     if (!response.ok) throw Error();
-    next.revision = (await response.json()).content.sha;
+    if (token) next.revision = (await response.json()).content.sha;
     return true;
   },
 };
@@ -143,7 +156,7 @@ export function createHandler(store, adminPassword) {
     if (!["GET", "POST", "PUT"].includes(method))
       return fail(405, "Method not allowed.");
     if (store === catalog && !token) {
-      if (method === "PUT") return fail(403, "Publishing is disabled.");
+      if (method === "PUT" && !req.body?.publishToken) return fail(403, "GitHub publishing permission is required.");
       if (method === "GET") return reply(200, { browser: true, locked: true });
     }
     try {
@@ -189,7 +202,10 @@ export function createHandler(store, adminPassword) {
           "Check all fields, HTTPS links and the 150 project limit.",
         );
       }
-      const saved = await store.save(req.body.revision, next);
+      const credential = token || req.body.publishToken;
+      if (store === catalog && !token && !/^github_pat_[a-zA-Z0-9_]{20,200}$/.test(credential))
+        return fail(400, "Use a fine-grained GitHub token with Contents read and write permission.");
+      const saved = await store.save(req.body.revision, next, credential);
       if (!saved)
         return fail(
           409,
@@ -197,7 +213,7 @@ export function createHandler(store, adminPassword) {
         );
       return reply(200, next);
     } catch {
-      return fail(503, "Storage is unavailable. Please retry.");
+      return fail(503, "Publishing unavailable. Check GitHub access to Shreeyansh-Portfolio and Contents read/write permission.");
     }
   };
 }
