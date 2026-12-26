@@ -65,12 +65,15 @@ test("auth, project storage, conflict and bad links", async (t) => {
     400,
   );
   assert.equal((await put([first, first])).code, 400);
+  const profile = { name: "Test", heading: "Engineer.", bio: "Test biography", experience: [{ dates: "2025", title: "Developer", description: "Built a site" }] };
+  assert.equal((await use("PUT", {projects, profile: {...profile, experience: [{}]}, revision: "initial"}, pass)).code, 400);
   const add = await put([...projects, { ...first, id: "extra" }]);
   assert.equal(add.code, 200);
   assert.equal((await put(projects)).code, 409);
   const edit = await put([{ ...first, title: "Updated" }], add.body.revision);
   assert.equal((await use("GET")).body.projects[0].title, "Updated");
-  assert.equal((await put([], edit.body.revision)).code, 200);
+  assert.equal((await use("PUT", {projects: [], profile, revision: edit.body.revision}, pass)).code, 200);
+  assert.deepEqual((await use("GET")).body.profile, profile);
   assert.equal((await use("GET")).body.projects.length, 0);
 });
 

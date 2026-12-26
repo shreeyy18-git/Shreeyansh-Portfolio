@@ -438,7 +438,7 @@
       return;
     }
     setPanel(
-      "<form><p>Sign in to manage the projects shown on this site.</p>" +
+      "<form><p>Sign in to edit About, Experience and Projects.</p>" +
         '<label>Admin password<input required type="password" name="password" autocomplete="current-password"></label>' +
         '<button class="btn primary">Sign in ' +
         icon("arrow") +
@@ -459,7 +459,7 @@
         password = key;
         revision = result.revision;
         browserOnly = !!result.browser;
-        if (!browserOnly) projects = result.projects ?? [...PROJECTS];
+        if (!browserOnly) { projects = result.projects ?? [...PROJECTS]; renderProfile(result.profile); }
         resetProjects();
         listProjects();
       } catch (err) {
@@ -469,13 +469,98 @@
       }
     };
   }
+  const about = $("#about h2");
+  const paragraphs = [...$$("#about p")];
+  const timeline = $("#experience .timeline");
+  const plain = node => node.textContent.trim().replace(/\s+/g, " ");
+  const initialProfile = {
+    name: plain($("#about .signature")),
+    heading: about.innerHTML.split(/<br\s*\/?>/i).map(line => line.replace(/<[^>]+>/g, "")).join("\n"),
+    bio: paragraphs.map(plain).join("\n\n"),
+    experience: [...timeline.children].map(row => ({
+      dates: plain(row.children[0]), title: plain(row.children[1]), description: plain(row.children[2])
+    }))
+  };
+  let profile = initialProfile;
+
+  function renderProfile(value) {
+    profile = value || initialProfile;
+    $("#about .signature").textContent = profile.name;
+    about.innerHTML = profile.heading.split("\n").map(line =>
+      esc(line.trim()).replace(/\.$/, "<span>.</span>")).join("<br>");
+    paragraphs.forEach(p => p.remove());
+    paragraphs.length = 0;
+    for (const text of profile.bio.split(/\n\s*\n/)) {
+      const p = document.createElement("p");
+      p.textContent = text;
+      paragraphs.push(p);
+    }
+    about.after(...paragraphs);
+    timeline.innerHTML = profile.experience.map(item =>
+      `<article><small>${esc(item.dates)}</small><h3>${esc(item.title)}</h3><p>${esc(item.description)}</p></article>`
+    ).join("");
+  }
+
+  function field(label, name, value, limit, rows = 0) {
+    const attrs = `required name="${name}" maxlength="${limit}"`;
+    return `<label>${label}` + (rows
+      ? `<textarea ${attrs} rows="${rows}">${esc(value)}</textarea>`
+      : `<input ${attrs} value="${esc(value)}">`) + "</label>";
+  }
+
+  function editSection(experience) {
+    const row = item => `<fieldset class="entry">
+      ${field("Dates", "dates", item.dates, 80)}
+      ${field("Role or project", "title", item.title, 120)}
+      ${field("Description", "description", item.description, 1200, 4)}
+      ${button("Remove entry", "data-remove")}
+      </fieldset>`;
+    const fields = experience
+      ? '<div id="entries">' + profile.experience.map(row).join("") + '</div>' + button("+ Add entry", 'id="newEntry"')
+      : field("Signature", "name", profile.name, 80) +
+        field("Heading · one line per role", "heading", profile.heading, 160, 2) +
+        field("Biography · blank line between paragraphs", "bio", profile.bio, 4000, 9);
+    setPanel(`<form><h3>${experience ? "Experience" : "About me"}</h3>
+      <p>${browserOnly ? "Draft saved on this device only." : "Saving updates the public portfolio."}</p>
+      ${fields}<div class="actions"><button class="btn primary">${browserOnly ? "Save draft" : "Save and publish"}</button>
+      ${button("Cancel", 'id="cancelSection"')}</div></form>`);
+    const form = body.querySelector("form");
+    $("#cancelSection").onclick = listProjects;
+    if (experience) {
+      const entries = $("#entries");
+      $("#newEntry").onclick = () => {
+        if (entries.children.length >= 40) {
+          notice.textContent = "The timeline supports up to 40 entries.";
+          return;
+        }
+        entries.insertAdjacentHTML("afterbegin", row({dates:"",title:"",description:""}));
+        entries.querySelector("input").focus();
+      };
+      entries.onclick = e => {
+        if (e.target.closest("[data-remove]")) e.target.closest("fieldset").remove();
+      };
+    }
+    form.onsubmit = e => {
+      e.preventDefault();
+      const values = root => Object.fromEntries([...root.querySelectorAll("[name]")].map(el => [el.name, el.value.trim()]));
+      const empty = [...form.querySelectorAll("[name]")].find(el => !el.value.trim());
+      if (empty) {
+        notice.textContent = "Fill in all fields before saving.";
+        empty.focus();
+        return;
+      }
+      const changes = experience ? {experience: [...form.querySelectorAll("fieldset")].map(values)} : values(form);
+      save(projects, {...profile, ...changes});
+    };
+  }
   function listProjects() {
     setPanel(
       (browserOnly
         ? "<p>" +
           "Saved only in this browser. Visitors see the published version. Export a backup before clearing browser data." +
           "</p>"
-        : "") +
+        : "<p>Changes are visible to all visitors after saving.</p>") +
+        '<div class="actions sectionButtons">' + button("Edit About", 'id="editAbout"') + button("Edit Experience", 'id="editExperience"') + '</div>' +
         '<div class="row"><strong>' +
         projects.length +
         " projects</strong>" +
@@ -508,6 +593,8 @@
         button("Sign out", 'id="signOut"') +
         "</div>",
     );
+    $("#editAbout").onclick = () => editSection(false);
+    $("#editExperience").onclick = () => editSection(true);
     $("#signOut").onclick = closePanel;
     $("#exportList").onclick = () => {
       const text =
@@ -531,7 +618,7 @@
       (b) => (b.onclick = () => confirmDelete(+b.dataset.delete)),
     );
   }
-  async function save(next) {
+  async function save(next, nextProfile = profile) {
     if (busy) return;
     busy = true;
     const ticket = generation;
@@ -542,20 +629,23 @@
         const auth = await api("projects", "POST", password);
         if (ticket !== generation) return;
         if (!auth.browser) throw Error("Settings changed. Reload and sign in again.");
-        localStorage.setItem("shreeyansh.catalog", JSON.stringify(next));
+        localStorage.setItem("shreeyansh.catalog", JSON.stringify({projects:next,profile:nextProfile}));
+        renderProfile(nextProfile);
         projects = next;
       } else {
         const result = await api("projects", "PUT", password, {
           revision,
           projects: next,
+          profile: nextProfile,
         });
         if (ticket !== generation) return;
         revision = result.revision;
         projects = result.projects;
+        renderProfile(result.profile);
       }
       resetProjects();
       listProjects();
-      notice.textContent = browserOnly ? "Saved in this browser." : "Projects saved.";
+      notice.textContent = browserOnly ? "Saved in this browser." : "Portfolio published.";
     } catch (err) {
       if (ticket === generation) {
         notice.textContent = err.message;
@@ -697,7 +787,9 @@
   $("#admin").onclick = openAdmin;
   function readDraft() {
     try {
-      const stored = JSON.parse(localStorage.getItem("shreeyansh.catalog"));
+      const draft = JSON.parse(localStorage.getItem("shreeyansh.catalog"));
+      const stored = Array.isArray(draft) ? draft : draft?.projects;
+      if (draft?.profile) renderProfile(draft.profile);
       if (
         Array.isArray(stored) &&
         stored.every(
@@ -736,6 +828,7 @@
         }
         revision = data.revision;
         if (data.projects) {
+          renderProfile(data.profile);
           projects = data.projects;
           resetProjects(false);
         }
@@ -744,6 +837,20 @@
         $("#count").textContent +=
           " · Saved catalog unavailable, showing bundled projects.";
       });
+    async function checkUpdates() {
+      if (browserOnly || dialog.open || document.hidden) return;
+      const ticket = generation;
+      try {
+        const data = await api("projects");
+        if (ticket !== generation || dialog.open || !data.projects || data.revision === revision) return;
+        revision = data.revision;
+        renderProfile(data.profile);
+        projects = data.projects;
+        resetProjects(false);
+      } catch { /* Keep the last successful render during network outages. */ }
+    }
+    setInterval(checkUpdates, 30000);
+    window.addEventListener("focus", checkUpdates);
     refresh();
     setInterval(() => {
       if (!document.hidden) refresh();

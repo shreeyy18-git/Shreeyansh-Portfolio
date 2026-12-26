@@ -13,7 +13,7 @@ You can also open `public/index.html` directly to see the bundled projects and l
 
 ## Change the project list
 
-Sign in through Admin in the footer. Save, edit or delete an entry. Deletion affects only the portfolio. New entries appear first and the four most recent entries by list order are featured. Each needs a title, category, description, comma-separated tools and at least one HTTPS link.
+Sign in through Admin in the footer. Choose Edit About for your signature, heading and biography. Choose Edit Experience to add, revise or remove timeline entries. Save and publish updates all three sections together. Save draft applies to your current browser only. Save, edit or delete an entry. Deletion affects only the portfolio. New entries appear first and the four most recent entries by list order are featured. Each needs a title, category, description, comma-separated tools and at least one HTTPS link.
 
 To carry edits from the preview to another installation, choose **Export projects** and use the downloaded `projects.js` as `public/projects.js` before the first save there. Once a saved catalog exists, the server uses it in preference to the initial file. The editor checks for conflicting saves from other tabs. Verify your edits by refreshing the site.
 
@@ -26,7 +26,7 @@ Vercel Hobby is suitable for personal non-commercial use within its current term
 3. Visit `/admin`. By default edits persist in this browser only. The editor stays locked until you configure a password and redeploy. Export projects before clearing site data or enabling publishing. You can replace public/projects.js in the repo with the exported file before enabling publishing.
 4. The editor requires a server-only `ADMIN_PASSWORD` (minimum 10 characters, prefer 16+ random characters). Browser storage itself can always be edited locally.
 5. To publish saves to all visitors, set both `ADMIN_PASSWORD` and `PORTFOLIO_GITHUB_TOKEN` in Vercel Production and redeploy. Use a fine-grained GitHub token limited to shreeyy18-git/Shreeyansh-Portfolio with Contents read/write. Never put credentials in frontend code. Configure Vercel rate limiting for admin requests since app throttling is per instance.
-6. Each published save commits public/catalog.json to main and may trigger a Vercel build. Visitors may see cached data for up to 90 seconds. Browser drafts are separate and do not automatically publish.
+6. Each published save commits public/catalog.json to main and may trigger a Vercel build. Visitors can reload after five seconds. Open pages check for changes every 30 seconds and on focus. Browser drafts are separate and do not automatically publish.
 
 
 ## Content and maintenance

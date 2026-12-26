@@ -61,6 +61,25 @@ function clean(items) {
   });
 }
 
+function cleanProfile(value) {
+  if (value == null) return null; // Older project-only catalogs
+  function text(input, max) {
+    if (typeof input !== "string" || !input.trim() || input.length > max) throw Error();
+    return input.trim();
+  }
+  if (!Array.isArray(value.experience) || value.experience.length > 40) throw Error();
+  return {
+    name: text(value.name, 80),
+    heading: text(value.heading, 160),
+    bio: text(value.bio, 4000),
+    experience: value.experience.map(item => ({
+      dates: text(item.dates, 80),
+      title: text(item.title, 120),
+      description: text(item.description, 1200),
+    })),
+  };
+}
+
 // GitHub checks the file SHA atomically, so a stale editor cannot overwrite edits.
 const file = "https://api.github.com/repos/shreeyy18-git/Shreeyansh-Portfolio/contents/public/catalog.json";
 async function github(body) {
@@ -98,14 +117,15 @@ const catalog = {
     if (response.status === 404) return null;
     if (!response.ok) throw Error();
     const { content, sha } = await response.json();
-    return { revision: sha, projects: clean(JSON.parse(Buffer.from(content, "base64").toString())) };
+    const data = JSON.parse(Buffer.from(content, "base64").toString());
+    return { revision: sha, projects: clean(Array.isArray(data) ? data : data.projects), profile: cleanProfile(data.profile) };
   },
   async save(revision, next) {
     const response = await github({
-      message: "Update projects from portfolio admin",
+      message: "Update public portfolio from admin",
       branch: "main",
       sha: revision === "initial" ? undefined : revision,
-      content: Buffer.from(JSON.stringify(next.projects, null, 2)).toString("base64"),
+      content: Buffer.from(JSON.stringify({projects: next.projects, profile: next.profile})).toString("base64"),
     });
     if (response.status === 409 || response.status === 422) return false;
     if (!response.ok) throw Error();
@@ -153,7 +173,7 @@ export function createHandler(store, adminPassword) {
       }
       if (method !== "PUT") {
         if (method === "GET" && store === catalog)
-          res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
+          res.setHeader("Cache-Control", "public, s-maxage=5, must-revalidate");
         const stored = await store.load();
         return reply(200, stored || { revision: "initial", projects: null });
       }
@@ -161,7 +181,7 @@ export function createHandler(store, adminPassword) {
         return fail(415, "Expected JSON.");
       let next;
       try {
-        next = { revision: randomUUID(), projects: clean(req.body.projects) };
+        next = { revision: randomUUID(), projects: clean(req.body.projects), profile: cleanProfile(req.body.profile) };
         if (typeof req.body.revision !== "string") throw Error();
       } catch {
         return fail(

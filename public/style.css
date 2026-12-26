@@ -1480,3 +1480,8 @@ dialog .danger {
 html {
   scroll-padding-top: 68px;
 }
+.sectionButtons { margin-bottom: 24px; flex-wrap: wrap; }
+.entry { min-width: 0; border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; padding: 4px 16px 16px; }
+.entry [data-remove] { color: #ff898f; }
+#about .bio, .timeline article { overflow-wrap: anywhere; }
+#about p, .timeline p { white-space: pre-line; }
