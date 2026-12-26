@@ -284,7 +284,8 @@ footer button:hover,
     );
 }
 .mast {
-  position: absolute;
+  position: fixed;
+  transition: height .25s ease;
   left: 0;
   right: 0;
   top: 0;
@@ -1459,13 +1460,23 @@ dialog .danger {
   }
 }
 
-#home.scrub .hero {
-  position: sticky;
-  top: 0;
-}
-#home.scrub::after {
+.mast::before {
   content: "";
-  display: block;
-  height: 130svh;
-  pointer-events: none;
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: rgba(10, 7, 8, .88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.mast.scrolled {
+  height: 68px;
+}
+.mast.scrolled::before {
+  opacity: 1;
+}
+html {
+  scroll-padding-top: 68px;
 }

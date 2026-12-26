@@ -283,8 +283,7 @@ const motion = (() => {
   const film = document.getElementById("film");
   const control = document.getElementById("playback");
   const progress = control.querySelector(".progress");
-  const intro = document.querySelector(".intro"),
-    figures = document.querySelector(".figs");
+  const mast = document.querySelector(".mast");
   const home = document.getElementById("home");
   const hero = home.querySelector(".hero");
   let enabled = !reduced.matches && !navigator.connection?.saveData;
@@ -305,20 +304,19 @@ const motion = (() => {
     if (Math.abs(target - position) < 0.001) position = target;
     else frame = requestAnimationFrame(draw);
     progress.style.setProperty("--time", position * 100);
-    film.style.transform = 'scale(' + (1 + position * 0.09) + ')';
+    film.style.transform = `translateY(${-position * 14}%) scale(${1 + position * 0.07})`;
     seek();
   }
   function update() {
-    const distance = home.offsetHeight - hero.offsetHeight;
     const y = -home.getBoundingClientRect().top;
-    target = enabled ? clamp(y / Math.max(1, distance)) : 0;
-    const exit = clamp((y - distance) / hero.offsetHeight);
-    film.parentNode.style.setProperty("--depth", clamp(exit * 1.6));
-    intro.style.opacity = figures.style.opacity = enabled ? 1 - clamp(exit * 1.6) : 1;
-    if (!frame && enabled) frame = requestAnimationFrame(draw);
+    mast.classList.toggle("scrolled", y > 12);
+    const exit = clamp(y / hero.offsetHeight);
+    film.parentNode.style.setProperty("--depth", clamp((exit - 0.62) / 0.38));
+    if (!enabled) return;
+    target = exit;
+    if (!frame && position !== target) frame = requestAnimationFrame(draw);
   }
   function configure() {
-    home.classList.toggle("scrub", enabled);
     control.classList.toggle("running", enabled);
     control.title = enabled ? "Pause scroll animation" : "Enable scroll animation";
     control.setAttribute("aria-label", control.title);
@@ -332,10 +330,8 @@ const motion = (() => {
     update();
   }
   control.onclick = () => {
-    const top = home.getBoundingClientRect().top;
     enabled = !enabled;
     configure();
-    if (!enabled && top < 0) window.scrollTo({top:home.offsetTop,behavior:"instant"});
   };
   film.addEventListener("loadeddata", seek);
   film.addEventListener("seeked", seek);
