@@ -1,29 +1,9 @@
 import { timingSafeEqual, createHash, randomUUID } from "node:crypto";
 
-const endpoint =
-  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const token =
-  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const token = process.env.PORTFOLIO_GITHUB_TOKEN;
 const password = process.env.ADMIN_PASSWORD;
 const key = "shreeyansh:portfolio:projects:v1";
 const digest = (value) => createHash("sha256").update(value).digest();
-
-async function redis(...command) {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    redirect: "error",
-    signal: AbortSignal.timeout(4500),
-    headers: {
-      Authorization: "Bearer " + token,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(command),
-  });
-  if (!response.ok) throw Error("Redis unavailable");
-  const data = await response.json();
-  if (data.error) throw Error("Redis error");
-  return data.result;
-}
 
 function clean(items) {
   const ids = new Set();
@@ -81,40 +61,56 @@ function clean(items) {
   });
 }
 
-// Commit the entire collection only if the editor loaded the current version.
-const conditionalSave = `
-local old = redis.call("GET",KEYS[1])
-local version = "initial"
-if old then version = cjson.decode(old).revision end
-if version ~= ARGV[1] then return 0 end
-redis.call("SET",KEYS[1],ARGV[2])
-return 1`;
+// GitHub checks the file SHA atomically, so a stale editor cannot overwrite edits.
+const file = "https://api.github.com/repos/shreeyy18-git/Shreeyansh-Portfolio/contents/public/catalog.json";
+async function github(body) {
+  return fetch(body ? file : file + "?ref=main", {
+    method: body ? "PUT" : "GET",
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      "User-Agent": "Shreeyansh-Portfolio",
+    },
+    body: body && JSON.stringify(body),
+  });
+}
 
-const redisStore = {
-  async failures(ip) {
-    return Number(await redis("GET", ip));
+// Best-effort throttling within each function instance.
+const failures = new Map();
+const catalog = {
+  failures(ip) {
+    const record = failures.get(ip);
+    return record?.until > Date.now() ? record.count : 0;
   },
-  async fail(ip) {
-    await redis(
-      "EVAL",
-      'local n=redis.call("INCR",KEYS[1]); if n==1 then redis.call("EXPIRE",KEYS[1],300) end; return n',
-      1,
-      ip,
-    );
+  fail(ip) {
+    if (!this.failures(ip)) {
+      for (const [id, entry] of failures)
+        if (entry.until <= Date.now()) failures.delete(id);
+      failures.set(ip, { count: 0, until: Date.now() + 300000 });
+    }
+    failures.get(ip).count++;
   },
   async load() {
-    const stored = await redis("GET", key);
-    return stored ? JSON.parse(stored) : null;
+    if (!token) return { browser: true, revision: "initial", projects: null };
+    const response = await github();
+    if (response.status === 404) return null;
+    if (!response.ok) throw Error();
+    const { content, sha } = await response.json();
+    return { revision: sha, projects: clean(JSON.parse(Buffer.from(content, "base64").toString())) };
   },
   async save(revision, next) {
-    return redis(
-      "EVAL",
-      conditionalSave,
-      1,
-      key,
-      revision,
-      JSON.stringify(next),
-    );
+    const response = await github({
+      message: "Update projects from portfolio admin",
+      branch: "main",
+      sha: revision === "initial" ? undefined : revision,
+      content: Buffer.from(JSON.stringify(next.projects, null, 2)).toString("base64"),
+    });
+    if (response.status === 409 || response.status === 422) return false;
+    if (!response.ok) throw Error();
+    next.revision = (await response.json()).content.sha;
+    return true;
   },
 };
 
@@ -126,13 +122,10 @@ export function createHandler(store, adminPassword) {
     const method = req.method;
     if (!["GET", "POST", "PUT"].includes(method))
       return fail(405, "Method not allowed.");
-    if (!store) {
-      if (method === "GET")
-        return reply(200, { projects: null, revision: "initial" });
-      return fail(
-        503,
-        "Redis configuration missing. Connect Upstash Redis to this Vercel project and redeploy.",
-      );
+    if (store === catalog && !token) {
+      if (method === "PUT") return fail(403, "Publishing is disabled.");
+      if (method === "GET") return reply(200, { browser: true, locked: !!adminPassword });
+      if (!adminPassword) return fail(403, "Use the browser editor.");
     }
     try {
       if (method !== "GET") {
@@ -160,6 +153,8 @@ export function createHandler(store, adminPassword) {
         }
       }
       if (method !== "PUT") {
+        if (method === "GET" && store === catalog)
+          res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
         const stored = await store.load();
         return reply(200, stored || { revision: "initial", projects: null });
       }
@@ -187,7 +182,4 @@ export function createHandler(store, adminPassword) {
     }
   };
 }
-export default createHandler(
-  endpoint?.startsWith("https://") && token ? redisStore : null,
-  password,
-);
+export default createHandler(catalog, password);

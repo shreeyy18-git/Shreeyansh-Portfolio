@@ -409,6 +409,7 @@
   const dialog = $("#panel"),
     body = $("#adminBody"),
     notice = $(".notice");
+  let browserOnly = offline, locked = false;
   let password = "",
     generation = 0,
     busy = false;
@@ -432,7 +433,7 @@
     );
   }
   function signIn() {
-    if (offline) {
+    if (browserOnly && !locked) {
       listProjects();
       return;
     }
@@ -457,7 +458,7 @@
         if (generation !== ticket) return;
         password = key;
         revision = result.revision;
-        projects = result.projects ?? [...PROJECTS];
+        if (!browserOnly) projects = result.projects ?? [...PROJECTS];
         resetProjects();
         listProjects();
       } catch (err) {
@@ -469,9 +470,9 @@
   }
   function listProjects() {
     setPanel(
-      (offline
+      (browserOnly
         ? "<p>" +
-          "Local file preview. Your edits are saved in this browser." +
+          "Saved only in this browser. Visitors see the published version. Export a backup before clearing browser data." +
           "</p>"
         : "") +
         '<div class="row"><strong>' +
@@ -503,7 +504,7 @@
           .join("") +
         '<div class="actions">' +
         button("Export projects", 'id="exportList"') +
-        button(offline ? "Done" : "Sign out", 'id="signOut"') +
+        button(browserOnly && !locked ? "Done" : "Sign out", 'id="signOut"') +
         "</div>",
     );
     $("#signOut").onclick = closePanel;
@@ -536,9 +537,9 @@
     body.querySelectorAll("button").forEach((b) => (b.disabled = true));
     notice.textContent = "Saving…";
     try {
-      if (offline) {
-        projects = next;
+      if (browserOnly) {
         localStorage.setItem("shreeyansh.catalog", JSON.stringify(next));
+        projects = next;
       } else {
         const result = await api("projects", "PUT", password, {
           revision,
@@ -550,7 +551,7 @@
       }
       resetProjects();
       listProjects();
-      notice.textContent = offline ? "Preview updated." : "Projects saved.";
+      notice.textContent = browserOnly ? "Saved in this browser." : "Projects saved.";
     } catch (err) {
       if (ticket === generation) {
         notice.textContent = err.message;
@@ -670,7 +671,8 @@
       save(next);
     };
   }
-  function openAdmin() {
+  async function openAdmin() {
+    await ready;
     if (dialog.open) return;
     generation++;
     dialog.showModal();
@@ -689,7 +691,7 @@
   };
   $("#close").onclick = closePanel;
   $("#admin").onclick = openAdmin;
-  if (offline) {
+  function readDraft() {
     try {
       const stored = JSON.parse(localStorage.getItem("shreeyansh.catalog"));
       if (
@@ -717,11 +719,18 @@
   paintStats();
   $("#refresh").hidden = offline;
   $("#refresh").onclick = refresh;
-  if (!offline) {
-    const current = generation;
-    api("projects")
+  let ready;
+  if (offline) { readDraft(); resetProjects(); }
+  else {
+    ready = api("projects")
       .then((data) => {
-        if (current !== generation) return;
+        if (data.browser) {
+          browserOnly = true;
+          locked = data.locked;
+          readDraft();
+          resetProjects(false);
+          return;
+        }
         revision = data.revision;
         if (data.projects) {
           projects = data.projects;

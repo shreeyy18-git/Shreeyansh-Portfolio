@@ -8,7 +8,7 @@ const projects = runInNewContext(
   readFileSync("public/projects.js", "utf8") + "; PROJECTS",
 );
 function result(status, obj) {
-  return { ok: status === 200, json: async () => obj };
+  return { status, ok: status === 200, json: async () => obj };
 }
 async function call(handler, method, body, secret = "") {
   const req = {
@@ -36,24 +36,20 @@ async function call(handler, method, body, secret = "") {
 test("auth, project storage, conflict and bad links", async (t) => {
   const pass = "test-only-admin-key";
   process.env.ADMIN_PASSWORD = pass;
-  process.env.UPSTASH_REDIS_REST_URL = "https://testing.invalid";
-  process.env.UPSTASH_REDIS_REST_TOKEN = "test";
-  let saved = null;
+  process.env.PORTFOLIO_GITHUB_TOKEN = "test";
+  let saved = null, version = 0;
   const previous = globalThis.fetch;
   t.after(() => {
     globalThis.fetch = previous;
+    delete process.env.PORTFOLIO_GITHUB_TOKEN;
+    delete process.env.ADMIN_PASSWORD;
   });
   globalThis.fetch = async (url, options) => {
-    const [cmd, k, num, key, revision, json] = JSON.parse(options.body);
-    if (cmd === "GET")
-      return result(200, { result: k.endsWith(":v1") ? saved : null });
-    if (cmd === "EVAL" && json) {
-      if ((saved ? JSON.parse(saved).revision : "initial") !== revision)
-        return result(200, { result: 0 });
-      saved = json;
-      return result(200, { result: 1 });
-    }
-    return result(200, { result: 1 });
+    if (options.method === "GET") return saved ? result(200, saved) : result(404, {});
+    const { sha, content } = JSON.parse(options.body);
+    if (sha !== saved?.sha) return result(409, {});
+    saved = { sha: String(++version), content };
+    return result(200, { content: saved });
   };
   const { default: handler } = await import("../api/projects.js");
   const use = (...args) => call(handler, ...args);
@@ -95,4 +91,10 @@ test("a provider failure does not erase the other stats", async (t) => {
   const res = await call(stats, "GET");
   assert.equal(res.body.github.stars, 5);
   assert.equal(res.body.leetcode, null);
+});
+
+test("no credentials enables browser edits only", async () => {
+  const {default: handler} = await import("../api/projects.js?browser");
+  assert.deepEqual((await call(handler, "GET")).body, {browser:true,locked:false});
+  assert.equal((await call(handler,"PUT",{})).code,403);
 });

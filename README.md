@@ -23,10 +23,11 @@ Vercel Hobby is suitable for personal non-commercial use within its current term
 
 1. Use the extracted folder, including `api`, `public`, `package.json` and `vercel.json`. A private Git repository is optional. For a command-line deployment use `npx vercel` from that folder when ready to upload the site.
 2. Select **Other** as the framework preset. Set output to `public` and leave the build command empty. Keep the root at the folder containing `vercel.json`. Do not upload only the public folder.
-3. Add an Upstash Redis integration from the Vercel Marketplace. Choose the free tier if available. Connect the database to this project. Confirm the environment includes `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Use a write-capable REST token.
-4. In Vercel, set `ADMIN_PASSWORD` to a unique random secret of at least 16 characters. Keep secrets out of frontend files. An optional `GITHUB_STATS_TOKEN` can help with public API limits.
-5. Redeploy for environment changes to apply. Check access settings before going live. Run `npx vercel --prod` only if you intend to publish the site.
-6. Visit `/admin` and sign in with the Vercel password. Changes persist in Redis. Authentication and writes stay disabled when credentials or storage are missing. Use separate Redis databases for unrelated deployments.
+3. Visit `/admin`. By default edits persist in this browser only. Anyone can edit their own copy. Export projects before clearing site data or enabling publishing. You can replace public/projects.js in the repo with the exported file before enabling publishing.
+4. Optional login protection for the editor UI uses a server-only `ADMIN_PASSWORD` (minimum 10 characters, prefer 16+ random characters). Browser storage itself can always be edited locally.
+5. To publish saves to all visitors, set both `ADMIN_PASSWORD` and `PORTFOLIO_GITHUB_TOKEN` in Vercel Production and redeploy. Use a fine-grained GitHub token limited to shreeyy18-git/Shreeyansh-Portfolio with Contents read/write. Never put credentials in frontend code. Configure Vercel rate limiting for admin requests since app throttling is per instance.
+6. Each published save commits public/catalog.json to main and may trigger a Vercel build. Visitors may see cached data for up to 90 seconds. Browser drafts are separate and do not automatically publish.
+
 
 ## Content and maintenance
 
